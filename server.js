@@ -14,6 +14,7 @@ var lessons = [
         location: "Hendon",
         price: 50,
         availability: 5,
+        image: "images/maths.jpg",
         alt: "Maths lesson"
     },
     {
@@ -22,6 +23,7 @@ var lessons = [
         location: "Brent Cross",
         price: 45,
         availability: 5,
+        image: "images/physics.jpg",
         alt: "Physics lesson"
     },
     {
@@ -30,8 +32,74 @@ var lessons = [
         location: "Colindale",
         price: 55,
         availability: 5,
+        image: "images/chemistry.jpg",
         alt: "Chemistry lesson"
-    }
+    },
+    {
+        id: 1004,
+        subject: "Computer",
+        location: "Hendon",
+        price: 50,
+        availability: 5,
+        image: "images/comp.jpg",
+        alt: "Computer lesson"
+
+    },
+    {
+        id: 1005,
+        subject: "Geography",
+        location: "Brent Cross",
+        price: 45,
+        availability: 5,
+        image: "images/geography.jpg",
+        alt: "Geography lesson"
+    },
+    {
+        id: 1006,
+        subject: "History",
+        location: "Colindale",
+        price: 50,
+        availability: 5,
+       image: "images/history.jpg",
+        alt: "History lesson"
+    },
+    {
+        id: 1007,
+        subject: "Art",
+        location: "Hendon",
+        price: 50,
+        availability: 5,
+        image: "images/art.jpg",
+        alt: "Art lesson"
+    },
+    {
+        id: 1008,
+        subject: "Music",
+        location: "Brent Cross",
+        price: 45,
+        availability: 5,
+        image: "images/music.jpg",
+        alt: "Music lesson"
+    },
+    {
+        id: 1009,
+        subject: "English",
+        location: "Colindale",
+        price: 55,
+        availability: 5,
+        image: "images/english.jpg",
+        alt: "English lesson"
+    },
+    {
+        id: 1010,
+        subject: "Biology",
+        location: "Hendon",
+        price: 50,
+        availability: 5,
+        image: "images/biology.jpg",
+        alt: "Biology lesson"
+    },
+
 ];
 
 // Return lessons as JSON
