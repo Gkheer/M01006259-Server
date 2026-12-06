@@ -1,10 +1,23 @@
-var express = require("express"); 
+var express = require("express");
 var cors = require("cors");
+var path = require("path");
 
 var app = express();
 
+// Logger middleware: log every incoming request
+app.use(function(request, response, next) {
+    console.log(request.method + " " + request.url);
+    next();
+});
+
 // Allow requests from the front-end
 app.use(cors());
+
+// Allow the server to receive JSON data
+app.use(express.json());
+
+// Static file middleware: serve lesson images
+app.use("/images", express.static(path.join(__dirname, "images")));
 
 // Lessons data
 var lessons = [
@@ -43,7 +56,6 @@ var lessons = [
         availability: 5,
         image: "images/comp.jpg",
         alt: "Computer lesson"
-
     },
     {
         id: 1005,
@@ -60,7 +72,7 @@ var lessons = [
         location: "Colindale",
         price: 50,
         availability: 5,
-       image: "images/history.jpg",
+        image: "images/history.jpg",
         alt: "History lesson"
     },
     {
@@ -98,13 +110,49 @@ var lessons = [
         availability: 5,
         image: "images/biology.jpg",
         alt: "Biology lesson"
-    },
-
+    }
 ];
 
-// Return lessons as JSON
-app.get("/", function(request, response) {
+// GET /lessons
+// Return lessons data as JSON
+app.get("/lessons", function(request, response) {
     response.json(lessons);
+});
+
+// POST /orders
+// Receive and display new order information
+app.post("/orders", function(request, response) {
+
+    var order = request.body;
+
+    // Check that the order information is valid
+    if (!order ||
+        typeof order.name !== "string" ||
+        typeof order.telephone !== "string" ||
+        !Array.isArray(order.lessonIds)) {
+
+        return response.status(400).json({
+            message: "Invalid order data"
+        });
+    }
+
+    console.log("New order received:");
+    console.log("Customer name: " + order.name);
+    console.log("Telephone number: " + order.telephone);
+    console.log("Lesson IDs: " + order.lessonIds.join(", "));
+    console.log("Number of lessons: " + order.lessonIds.length);
+
+    response.status(201).json({
+        message: "Order received successfully"
+    });
+
+});
+
+// Return an error for unrecognised requests
+app.use(function(request, response) {
+    response.status(404).json({
+        message: "404 - Resource not found"
+    });
 });
 
 // Start server
