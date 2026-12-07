@@ -4,6 +4,19 @@ var path = require("path");
 
 var app = express();
 
+require("dotenv").config({ path: "./config.env" });
+
+const { MongoClient, ObjectId } = require("mongodb");
+
+// MongoDB connection
+const uri = process.env.MONGODB_PREFIX +
+    process.env.MONGODB_USERNAME + ":" +
+    process.env.MONGODB_PASSWORD +
+    process.env.MONGODB_URL;
+
+const client = new MongoClient(uri);
+const db = client.db("FullStack");
+
 // Logger middleware: log every incoming request
 app.use(function(request, response, next) {
     console.log(request.method + " " + request.url);
@@ -19,109 +32,43 @@ app.use(express.json());
 // Static file middleware: serve lesson images
 app.use("/images", express.static(path.join(__dirname, "images")));
 
-// Lessons data
-var lessons = [
-    {
-        id: 1001,
-        subject: "Maths",
-        location: "Hendon",
-        price: 50,
-        availability: 5,
-        image: "images/maths.jpg",
-        alt: "Maths lesson"
-    },
-    {
-        id: 1002,
-        subject: "Physics",
-        location: "Brent Cross",
-        price: 45,
-        availability: 5,
-        image: "images/physics.jpg",
-        alt: "Physics lesson"
-    },
-    {
-        id: 1003,
-        subject: "Chemistry",
-        location: "Colindale",
-        price: 55,
-        availability: 5,
-        image: "images/chemistry.jpg",
-        alt: "Chemistry lesson"
-    },
-    {
-        id: 1004,
-        subject: "Computer",
-        location: "Hendon",
-        price: 50,
-        availability: 5,
-        image: "images/comp.jpg",
-        alt: "Computer lesson"
-    },
-    {
-        id: 1005,
-        subject: "Geography",
-        location: "Brent Cross",
-        price: 45,
-        availability: 5,
-        image: "images/geography.jpg",
-        alt: "Geography lesson"
-    },
-    {
-        id: 1006,
-        subject: "History",
-        location: "Colindale",
-        price: 50,
-        availability: 5,
-        image: "images/history.jpg",
-        alt: "History lesson"
-    },
-    {
-        id: 1007,
-        subject: "Art",
-        location: "Hendon",
-        price: 50,
-        availability: 5,
-        image: "images/art.jpg",
-        alt: "Art lesson"
-    },
-    {
-        id: 1008,
-        subject: "Music",
-        location: "Brent Cross",
-        price: 45,
-        availability: 5,
-        image: "images/music.jpg",
-        alt: "Music lesson"
-    },
-    {
-        id: 1009,
-        subject: "English",
-        location: "Colindale",
-        price: 55,
-        availability: 5,
-        image: "images/english.jpg",
-        alt: "English lesson"
-    },
-    {
-        id: 1010,
-        subject: "Biology",
-        location: "Hendon",
-        price: 50,
-        availability: 5,
-        image: "images/biology.jpg",
-        alt: "Biology lesson"
-    }
-];
-
 // GET /lessons
-// Return lessons data as JSON
-app.get("/lessons", function(request, response) {
-    response.json(lessons);
+// Retrieve lessons data from MongoDB
+app.get("/lessons", async function(request, response) {
+    try {
+        let collection = db.collection("Lessons");
+
+        let results = await collection.find({}).toArray();
+
+        response.send(results);
+
+    } catch (error) {
+        console.log("Error retrieving lessons:", error);
+
+        response.status(500).json({
+            message: "Error retrieving lessons"
+        });
+    }
 });
 
-// POST /orders
-// Receive and display new order information
-app.post("/orders", function(request, response) {
+//Put /update
+app.put("/lessons/:_id", async function(request, response) { 
+ 
+    var body = request.body; 
+    let collection = await db.collection("Lessons"); 
+    let tempid = request.params._id; 
+     
+    const query = { _id: new ObjectId(tempid) }; 
+    const updates = { 
+      $set: request.body 
+    }; 
+    result = await collection.updateOne(query, updates); 
+    response.send(result); 
+    console.log(result); 
+});
+
+// POST /Receive and save new order information in MongoDB
+app.post("/orders", async function(request, response) {
 
     var order = request.body;
 
@@ -136,15 +83,35 @@ app.post("/orders", function(request, response) {
         });
     }
 
-    console.log("New order received:");
-    console.log("Customer name: " + order.name);
-    console.log("Telephone number: " + order.telephone);
-    console.log("Lesson IDs: " + order.lessonIds.join(", "));
-    console.log("Number of lessons: " + order.lessonIds.length);
+    try {
 
-    response.status(201).json({
-        message: "Order received successfully"
-    });
+        // Select the Orders collection
+        let collection = db.collection("Orders");
+
+        // Insert the order into MongoDB
+        let result = await collection.insertOne(order);
+
+        console.log("New order saved successfully!");
+
+        console.log("Customer name: " + order.name);
+        console.log("Telephone number: " + order.telephone);
+        console.log("Lesson IDs: " + order.lessonIds.join(", "));
+        console.log("Number of lessons: " + order.lessonIds.length);
+
+        response.status(201).json({
+            message: "Order saved successfully",
+            orderId: result.insertedId
+        });
+
+    } catch (error) {
+
+        console.log("Error saving order:", error);
+
+        response.status(500).json({
+            message: "Error saving order"
+        });
+
+    }
 
 });
 
@@ -155,7 +122,22 @@ app.use(function(request, response) {
     });
 });
 
-// Start server
-app.listen(3000, function() {
-    console.log("App started on port 3000");
-});
+// Start server after connecting to MongoDB
+async function startServer() {
+    try {
+        await client.connect();
+
+        console.log("You successfully connected to MongoDB!");
+
+        app.listen(3000, function() {
+            console.log("App started on port 3000");
+        });
+
+    } catch (error) {
+        console.error("MongoDB connection failed:", error);
+    }
+}
+
+startServer();
+
+
